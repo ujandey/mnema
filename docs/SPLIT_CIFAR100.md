@@ -4,6 +4,23 @@
 
 This benchmark extends the Split-MNIST research protocol to a harder class-incremental image stream. It runs the five existing dense baselines; MNEMA is not part of this comparison (its encoder and separator are configured for 784-pixel MNIST input).
 
+## Results (full data, seeds 0-9)
+
+Produced by GitHub Actions run [51142580392](https://github.com/ujandey/mnema/actions/runs/51142580392) (all 50 seed-method pairs plus the smoke gate and the probe). The downloaded bundle was then re-validated locally against the current source without retraining. Mean +/- sample SD across seeds:
+
+| Method | Final ACC (%) | Forgetting (pp) | Resident arrays (bytes) | Replay buffer |
+| --- | ---: | ---: | ---: | ---: |
+| Naive MLP | 2.67 +/- 0.47 | 30.44 +/- 0.97 | 3,249,552 | - |
+| Replay-300 (Research) | 5.61 +/- 0.41 | 33.61 +/- 0.80 | 4,171,468 | 300 rows / 921,916 B |
+| Replay-64KiB | 3.98 +/- 0.36 | 38.39 +/- 1.17 | 3,314,101 | 21 rows / 64,549 B |
+| EWC | 2.79 +/- 0.41 | 30.02 +/- 1.31 | 61,741,488 | - |
+| DER++-300 | 4.48 +/- 0.48 | 32.26 +/- 1.20 | 4,291,468 | 300 rows / 1,041,916 B |
+
+- **Accuracy:** every method ends below 6% (chance is 1%). Replay-300 > DER++-300 > Replay-64KiB > EWC ~ Naive.
+- **Forgetting:** forgetting is measured from each task's best earlier accuracy. Replay methods learn each new task better (higher peaks), so their forgetting is *larger* than Naive's even though their final accuracy is higher.
+- **Per seed:** the [full report](../results/split_cifar100/full/REPORT.md) has per-seed values, seen-class curves and the 64 KiB budget check. All 50 accuracy matrices are in [`accuracy_matrices.json`](../results/split_cifar100/full/accuracy_matrices.json).
+- **Smoke test:** the one-seed run that gates the full runs is in [`results/split_cifar100/smoke/`](../results/split_cifar100/smoke/REPORT.md).
+
 ## Data and task stream
 
 | Item | Setting |

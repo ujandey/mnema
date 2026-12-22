@@ -113,6 +113,22 @@ MNEMA has the lowest observed mean forgetting; DER++-300 has the highest observe
 
 The full record was created on September 11, 2026, with source commit `fe86ec1c6abc600dda8ec50565a551af4e5434bd`. The current checkout is not byte-identical to that source manifest; see [provenance and reproduction limits](results/research_benchmark/full/README.md#provenance-and-reproduction). Quick results remain available for pipeline debugging and do not replace this full comparison.
 
+### Split CIFAR-100 baselines
+
+The five dense baselines were also run on a harder class-incremental stream: CIFAR-100 split into 10 tasks of 10 classes, with one fixed class order, seeds 0-9 and all 50,000 training / 10,000 test images. They use a 3072-256-100 MLP on raw pixels, one pass, batch size 1. Values are the mean +/- sample SD over ten seeds; MNEMA is not included.
+
+| Method | Final ACC (%) | Forgetting (pp) | Resident arrays (bytes) | Replay buffer |
+| --- | ---: | ---: | ---: | ---: |
+| Naive MLP | 2.67 +/- 0.47 | 30.44 +/- 0.97 | 3,249,552 | - |
+| Replay-300 (Research) | 5.61 +/- 0.41 | 33.61 +/- 0.80 | 4,171,468 | 300 rows / 921,916 B |
+| Replay-64KiB | 3.98 +/- 0.36 | 38.39 +/- 1.17 | 3,314,101 | 21 rows / 64,549 B |
+| EWC | 2.79 +/- 0.41 | 30.02 +/- 1.31 | 61,741,488 | - |
+| DER++-300 | 4.48 +/- 0.48 | 32.26 +/- 1.20 | 4,291,468 | 300 rows / 1,041,916 B |
+
+All five methods end below 6% accuracy (chance is 1%). Replay-300 is highest, and the 21-image 64 KiB buffer recovers only part of its gain. Forgetting is similar across methods, and higher for replay, because forgetting is measured from each task's best earlier accuracy and replay reaches higher peaks. EWC uses lambda = 1, chosen for training stability, and ends close to Naive. These are protocol baselines, not competitive CIFAR results.
+
+[Protocol](docs/SPLIT_CIFAR100.md) · [Full report](results/split_cifar100/full/REPORT.md) · [Per-seed accuracy matrices](results/split_cifar100/full/accuracy_matrices.json) · [Summary CSV](results/split_cifar100/full/summaries/summary.csv)
+
 ## Reproduce the full protocol
 
 The completed report can be read without running an experiment. To produce a new full run after verifying the research environment, run all 60 seed-method pairs sequentially:

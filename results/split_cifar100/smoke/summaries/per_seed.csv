@@ -1,0 +1,6 @@
+seed,method,final_acc,forgetting_pp,wall_time_s
+0,Naive MLP,2.4000,25.2778,19.7
+0,Replay-300 (Research),4.7600,26.3333,15.6
+0,Replay-64KiB,3.5700,30.4111,15.6
+0,EWC,2.6600,22.9667,101.8
+0,DER++-300,3.6300,26.2333,55.2
