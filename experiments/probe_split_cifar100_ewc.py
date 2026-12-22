@@ -5,12 +5,13 @@
 
 Plain SGD on the EWC quadratic penalty is stable only while lr * lambda * sum_t F_t
 stays below 2 for every weight. The Split-MNIST default (lambda = 100) exceeds that
-on CIFAR. This probe trains EWC on the seed-0 training stream for each lambda in a
-fixed grid and records divergence and the worst lr*lambda*sum F after each Fisher
-snapshot. It never reads CIFAR test data. The selected lambda is the largest stable
-grid value.
+on CIFAR. This probe walks a fixed grid in DESCENDING order and trains EWC on every
+seed's full training stream, recording divergence and the worst lr*lambda*sum F after
+each Fisher snapshot. A lambda is rejected at its first divergent seed; the first
+lambda that stays finite for all seeds is selected and smaller values are not run.
+It never reads CIFAR test data.
 
-    python experiments/probe_split_cifar100_ewc.py --train-per-task 1000
+    python experiments/probe_split_cifar100_ewc.py            # full streams, seeds 0-9
 """
 import os
 for variable in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
@@ -53,18 +54,30 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--grid", type=float, nargs="+", default=[100.0, 10.0, 1.0, 0.1])
     parser.add_argument("--lr", type=float, default=0.01)
-    parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--train-per-task", type=int, default=1000, help="0 means the full 5,000 per task")
+    parser.add_argument("--seeds", type=int, default=10, help="Seeds 0..N-1 (the benchmark seed set)")
+    parser.add_argument("--train-per-task", type=int, default=0, help="0 means the full 5,000 per task")
     parser.add_argument("--output", type=Path, default=ROOT / "results/split_cifar100/ewc_lambda_probe.json")
     args = parser.parse_args(argv)
     data = cifar.load_cifar100(DATA_DIR)
-    runs = [probe(data, value, args.lr, args.seed, args.train_per_task or None) for value in args.grid]
-    stable = [run["lambda"] for run in runs if run["stable"]]
+    selected, runs = None, []
+    for value in sorted(args.grid, reverse=True):
+        for seed in range(args.seeds):
+            run = probe(data, value, args.lr, seed, args.train_per_task or None)
+            runs.append({"seed": seed, **run})
+            if not run["stable"]:
+                print(f"lambda={value}: rejected (diverged on seed {seed}, task {run['diverged_in_task']})", flush=True)
+                break
+        else:
+            selected = value
+            break
     result = {"purpose": "Select EWC lambda by training stability only; no test data used",
-              "criterion": "largest grid value that trains through all tasks without non-finite weights",
+              "criterion": ("largest grid value (searched in descending order) that trains through all "
+                            "tasks without non-finite weights on every seed's training stream"),
               "stability_bound": "explicit SGD on the penalty requires lr*lambda*sum_t F_t < 2 per weight",
-              "lr": args.lr, "seed": args.seed, "train_per_task": args.train_per_task or 5000,
-              "grid": args.grid, "runs": runs, "selected_lambda": max(stable) if stable else None}
+              "lr": args.lr, "seeds": list(range(args.seeds)), "train_per_task": args.train_per_task or 5000,
+              "grid": sorted(args.grid, reverse=True), "runs": runs, "selected_lambda": selected,
+              "max_step_gain_selected": None if selected is None else max(
+                  max(r["max_step_gain_after_task"]) for r in runs if r["lambda"] == selected)}
     atomic_json(args.output, result)
     print(f"Selected lambda = {result['selected_lambda']}; wrote {args.output}")
 

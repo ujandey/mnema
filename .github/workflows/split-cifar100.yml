@@ -73,7 +73,7 @@ jobs:
   ewc-probe:
     name: EWC lambda stability probe (training data only)
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -84,7 +84,7 @@ jobs:
       - run: python -m pip install -r experiments/research_requirements.txt
       - *cache
       - *verify
-      - run: python experiments/probe_split_cifar100_ewc.py --train-per-task 1000
+      - run: python experiments/probe_split_cifar100_ewc.py
       - uses: actions/upload-artifact@v4
         with:
           name: split-cifar100-ewc-probe

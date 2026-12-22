@@ -39,10 +39,16 @@ The runner uses [allocation-free subclasses](../experiments/split_cifar100_model
 | Naive MLP | Cross-entropy on the current image only |
 | Replay-300 (Research) | 300-item reservoir; mean CE over current + one replayed image |
 | Replay-64KiB | Same as Replay-300, capacity derived from a 65,536-byte cap (see below) |
-| EWC | Task-wise diagonal empirical Fisher from all 5,000 training images of each task (none after the last task); **lambda = 10** |
+| EWC | Task-wise diagonal empirical Fisher from all 5,000 training images of each task (none after the last task); **lambda = 1** |
 | DER++-300 | 300-item reservoir storing logits; CE + 0.5 * logit MSE (over 100 logits) + 0.5 * replay CE |
 
-All values are the Split-MNIST defaults except EWC lambda. The one-seed smoke test showed that lambda = 100 diverges on CIFAR: explicit SGD on the quadratic penalty needs `lr * lambda * sum_t F_t < 2` for every weight, and after task 1 the worst weight already had `0.01 * 100 * F = 3.67`, giving non-finite weights in task 2. [`probe_split_cifar100_ewc.py`](../experiments/probe_split_cifar100_ewc.py) trains EWC on the seed-0 training stream only for lambda in {100, 10, 1, 0.1} and selects the largest value that stays finite. Lambda = 10 stays finite with a worst gain of 0.98. The probe record is [`results/split_cifar100/ewc_lambda_probe.json`](../results/split_cifar100/ewc_lambda_probe.json), and every full EWC run stores its own `ewc_max_step_gain_after_task`.
+All values are the Split-MNIST defaults except EWC lambda. Explicit SGD on the quadratic EWC penalty is only stable while `lr * lambda * sum_t F_t < 2` for every weight, and CIFAR Fisher values are much larger than MNIST's:
+
+- **lambda = 100 (MNIST default):** the one-seed smoke test diverged. After task 1 the worst weight had `0.01 * 100 * F = 3.67`, and the weights became non-finite in task 2.
+- **lambda = 10:** a first selection using only the seed-0 *smoke* stream (worst gain 0.98) was not robust. In the first GitHub Actions run, seeds 1 and 3 diverged on the full training stream in task 6. The eight seeds that finished already reached gains of 0.72-1.27.
+- **lambda = 1 (used):** [`probe_split_cifar100_ewc.py`](../experiments/probe_split_cifar100_ewc.py) now walks the grid {100, 10, 1, 0.1} in descending order on **every seed's full training stream**. It rejects a value at its first divergent seed and selects the first value that stays finite on all ten.
+
+The probe never reads test data. Its record is `results/split_cifar100/ewc_lambda_probe.json`, and every EWC run also stores its own `ewc_max_step_gain_after_task`.
 
 ## 64 KiB replay cap
 
@@ -66,8 +72,8 @@ From the repository root, using the [research environment](GETTING_STARTED.md) (
 # 1. Unit tests (synthetic data, no download)
 python -m unittest tests.test_research_cifar -v
 
-# 2. EWC lambda probe (training data only; ~10 min)
-python experiments/probe_split_cifar100_ewc.py --train-per-task 1000
+# 2. EWC lambda probe (training data only, full streams, seeds 0-9; long on Windows)
+python experiments/probe_split_cifar100_ewc.py
 
 # 3. One-seed smoke test -> results/split_cifar100/smoke/
 python experiments/run_split_cifar100.py --mode smoke

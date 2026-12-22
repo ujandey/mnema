@@ -181,7 +181,7 @@ def parse_args(argv=None):
     parser.add_argument("--smoke-train", type=int, default=1000, help="Training images per task in smoke mode")
     parser.add_argument("--workers", type=int, default=1, help="Parallel seed-method processes (results are identical)")
     parser.add_argument("--lr", type=float, default=0.01)
-    parser.add_argument("--ewc-lambda", type=float, default=10.0,
+    parser.add_argument("--ewc-lambda", type=float, default=1.0,
                         help="Default from the training-only stability probe (MNIST default 100 diverges)")
     parser.add_argument("--fisher-samples", type=int, default=0, help="Per-task samples; 0 means all")
     parser.add_argument("--der-alpha", type=float, default=0.5)
@@ -242,9 +242,10 @@ def build_config(args, data):
                             "fisher_type": "per-example empirical diagonal; task-wise snapshots; skip last task",
                             "der_alpha": args.der_alpha, "der_beta": args.der_beta,
                             "der_loss": "CE(current)+alpha*mean(logit_error^2 over 100 logits)+beta*CE(independent replay)",
-                            "selection": ("Split-MNIST defaults reused except EWC lambda: 100 diverges on CIFAR "
-                                          "(lr*lambda*F > 2), so lambda is the largest stable value in {100,10,1,0.1} "
-                                          "from experiments/probe_split_cifar100_ewc.py (training data only). "
+                            "selection": ("Split-MNIST defaults reused except EWC lambda: 100 and 10 diverge on CIFAR "
+                                          "training streams (lr*lambda*F > 2), so lambda is the largest value in "
+                                          "{100,10,1,0.1} stable on all seeds' full training streams "
+                                          "(experiments/probe_split_cifar100_ewc.py; training data only). "
                                           "Nothing tuned on CIFAR test data")},
         "protocol": {"class_il": True, "task_id_at_inference": False, "n_tasks": cifar.N_TASKS,
                      "evaluation": "after each task, all test images of every seen task (1,000 per task); unseen tasks are not evaluated",
