@@ -1,0 +1,179 @@
+name: Split CIFAR-100 Benchmark
+
+# Manual run from the default branch, or push a tag such as split-cifar100-run-1
+# (tags also work before this file reaches the default branch).
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'split-cifar100-run-*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: split-cifar100-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHONUNBUFFERED: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  NUMEXPR_NUM_THREADS: '1'
+  CIFAR_CACHE_KEY: cifar-100-python-md5-eb9058c3a382ffc7106e4002c42a8d85
+
+jobs:
+  smoke:
+    name: Tests + one-seed smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11.7'
+          cache: pip
+          cache-dependency-path: experiments/research_requirements.txt
+      - run: python -m pip install -r experiments/research_requirements.txt
+      - name: Run research tests
+        run: python -m unittest discover -s tests -p "test_research*.py" -v
+      - &cache
+        name: Cache CIFAR-100 archive
+        uses: actions/cache@v4
+        with:
+          path: data/cifar-100
+          key: ${{ env.CIFAR_CACHE_KEY }}
+      - &verify
+        name: Fetch and verify CIFAR-100 archive
+        run: |
+          python - <<'PY'
+          import hashlib, sys
+          from pathlib import Path
+          sys.path.insert(0, ".")
+          from benchmarks import research_split_cifar100 as cifar
+          path = Path("data/cifar-100") / cifar.ARCHIVE
+          if path.exists() and hashlib.md5(path.read_bytes()).hexdigest() != cifar.EXPECTED_MD5:
+              path.unlink()
+          cifar.download_cifar100("data/cifar-100")
+          assert hashlib.md5(path.read_bytes()).hexdigest() == cifar.EXPECTED_MD5
+          PY
+      - name: One-seed smoke test
+        run: python experiments/run_split_cifar100.py --mode smoke 2>&1 | tee smoke.log
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: split-cifar100-smoke
+          path: |
+            results/split_cifar100/smoke/
+            smoke.log
+          retention-days: 30
+
+  ewc-probe:
+    name: EWC lambda stability probe (training data only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11.7'
+          cache: pip
+          cache-dependency-path: experiments/research_requirements.txt
+      - run: python -m pip install -r experiments/research_requirements.txt
+      - *cache
+      - *verify
+      - run: python experiments/probe_split_cifar100_ewc.py --train-per-task 1000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: split-cifar100-ewc-probe
+          path: results/split_cifar100/ewc_lambda_probe.json
+          retention-days: 30
+
+  full:
+    name: Full seed ${{ matrix.seed }} / ${{ matrix.method }}
+    needs: smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        method: [naive, replay300, replay64kib, ewc, derpp300]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11.7'
+          cache: pip
+          cache-dependency-path: experiments/research_requirements.txt
+      - run: python -m pip install -r experiments/research_requirements.txt
+      - *cache
+      - *verify
+      - name: Run one seed-method pair
+        shell: bash
+        env:
+          SEED: ${{ matrix.seed }}
+          METHOD: ${{ matrix.method }}
+        run: |
+          set -o pipefail
+          out=".benchmark-actions/shard"
+          python experiments/run_split_cifar100.py --mode full \
+            --only-seed "$SEED" --only-method "$METHOD" --output "$out" 2>&1 | tee run.log
+          cp run.log "$out/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: split-cifar100-full-seed${{ matrix.seed }}-${{ matrix.method }}
+          path: .benchmark-actions/shard/
+          retention-days: 30
+
+  collect:
+    name: Merge shards and report
+    needs: full
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11.7'
+          cache: pip
+          cache-dependency-path: experiments/research_requirements.txt
+      - run: python -m pip install -r experiments/research_requirements.txt
+      - *cache
+      - *verify
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: split-cifar100-full-seed*
+          path: shards
+      - name: Merge and verify shards
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, shutil
+          from pathlib import Path
+          shards = sorted(Path("shards").iterdir())
+          ids = {json.loads((s / "config.json").read_text())["config_id"] for s in shards}
+          assert len(shards) == 50 and len(ids) == 1, (len(shards), ids)
+          out = Path("results/split_cifar100/full")
+          (out / "raw").mkdir(parents=True)
+          shutil.copy(shards[0] / "config.json", out / "config.json")
+          for shard in shards:
+              for raw in (shard / "raw").glob("*.json"):
+                  assert not (out / "raw" / raw.name).exists(), raw.name
+                  shutil.copy(raw, out / "raw" / raw.name)
+          assert len(list((out / "raw").glob("*.json"))) == 50
+          print(f"Merged 50 shards, config {ids.pop()[:16]}")
+          PY
+          python experiments/run_split_cifar100.py --mode full 2>&1 | tee collect.log
+          # Every pair must be resumed from its shard, never retrained here.
+          test "$(grep -c '^Resume: verified' collect.log)" -eq 50
+          if grep -q '^Done seed' collect.log; then echo 'A pair was retrained during collect'; exit 1; fi
+          cat results/split_cifar100/full/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: split-cifar100-full
+          path: results/split_cifar100/full/
+          retention-days: 90

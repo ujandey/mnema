@@ -71,12 +71,13 @@ The [architecture guide](docs/ARCHITECTURE.md) explains the exact implementation
 
 ## Evidence and current status
 
-Three result families exist and use different protocols:
+Four result families exist and use different protocols:
 
 | Result family | Data and replication | Where to read it |
 | --- | --- | --- |
 | Completed full research benchmark | All 60,000 training / 10,000 test images; seeds 0-9; six methods | [Full report and evidence bundle](results/research_benchmark/full/README.md) |
 | Checked-in debug run | 100 train / 100 test images per task; seed 0; six methods | [Debug report](results/research_benchmark/quick/BENCHMARK_REPORT.md) |
+| Split CIFAR-100 baselines | 10 tasks x 10 classes; five dense baselines; seeds 0-9 | [CIFAR protocol and results](docs/SPLIT_CIFAR100.md) |
 | Historical experiments | Small subsets; older evaluation and replay behavior | [Historical artifact guide](results/README.md#historical-artifacts) |
 
 The full benchmark is complete: **60 of 60 seed-method runs**, with all saved-artifact validation checks passing. The report, summaries, plots, raw records, and worker metadata were imported from the supplied `cognx_benchmarking` folder. The [import audit](results/research_benchmark/full/IMPORT_VALIDATION.json) independently checked their consistency without rerunning training or inference. Original files and source identifiers are preserved.
@@ -130,7 +131,7 @@ A lightweight CI workflow runs the research tests and calibration check on pushe
 | --- | --- |
 | [mnema/](mnema/) | Encoder, separator, fast store, cortex, readout, controller, consolidation |
 | [baselines/](baselines/) | Historical MLP and research Naive, Replay, EWC, DER++ implementations |
-| [benchmarks/](benchmarks/) | MNIST loading, verification, and task streams |
+| [benchmarks/](benchmarks/) | MNIST and CIFAR-100 loading, verification, and task streams |
 | [instrument/](instrument/) | Operation counters and technology cards |
 | [experiments/](experiments/README.md) | Runners, auditing, validation, plotting, reporting |
 | [tests/](tests/) | Research protocol and distributed artifact integrity checks |

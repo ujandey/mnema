@@ -1,0 +1,74 @@
+{
+  "purpose": "Select EWC lambda by training stability only; no test data used",
+  "criterion": "largest grid value that trains through all tasks without non-finite weights",
+  "stability_bound": "explicit SGD on the penalty requires lr*lambda*sum_t F_t < 2 per weight",
+  "lr": 0.01,
+  "seed": 0,
+  "train_per_task": 1000,
+  "grid": [
+    100.0,
+    10.0,
+    1.0,
+    0.1
+  ],
+  "runs": [
+    {
+      "lambda": 100.0,
+      "stable": false,
+      "diverged_in_task": 2,
+      "error": "Non-finite MLP parameter: W2",
+      "max_step_gain_after_task": [
+        3.6717472076416016
+      ]
+    },
+    {
+      "lambda": 10.0,
+      "stable": true,
+      "diverged_in_task": null,
+      "max_step_gain_after_task": [
+        0.3671747148036957,
+        0.872208297252655,
+        0.872208297252655,
+        0.872208297252655,
+        0.9790911078453064,
+        0.9790911078453064,
+        0.9790911078453064,
+        0.9790911078453064,
+        0.9790911078453064
+      ]
+    },
+    {
+      "lambda": 1.0,
+      "stable": true,
+      "diverged_in_task": null,
+      "max_step_gain_after_task": [
+        0.03671747073531151,
+        0.10196312516927719,
+        0.10196312516927719,
+        0.10196312516927719,
+        0.10196312516927719,
+        0.10196312516927719,
+        0.10196312516927719,
+        0.10293028503656387,
+        0.10293028503656387
+      ]
+    },
+    {
+      "lambda": 0.1,
+      "stable": true,
+      "diverged_in_task": null,
+      "max_step_gain_after_task": [
+        0.003671747399494052,
+        0.010269454680383205,
+        0.010269454680383205,
+        0.010269454680383205,
+        0.010269454680383205,
+        0.010269454680383205,
+        0.010269454680383205,
+        0.010269454680383205,
+        0.010269454680383205
+      ]
+    }
+  ],
+  "selected_lambda": 10.0
+}
