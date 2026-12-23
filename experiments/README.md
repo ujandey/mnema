@@ -15,6 +15,10 @@ The full-data experiment has already completed. Its [report, summaries, and plot
 | [plot_research_benchmark.py](plot_research_benchmark.py) | Plot saved research results | Six PNG/PDF plot families in the bundle's `plots/` |
 | [report_research_benchmark.py](report_research_benchmark.py) | Render saved JSON as report, tables, and README fragment | Replaces derived Markdown/CSV; `--update-readme` also replaces the root README block |
 | [check_ewc_sanity.py](check_ewc_sanity.py) | Audit the existing quick EWC configuration and updates | `ewc_sanity.json` and `EWC_SANITY_CHECK.md` inside the quick bundle |
+| [run_split_cifar100.py](run_split_cifar100.py) | Split CIFAR-100 Class-IL for the five dense baselines (`--mode smoke` or `full`) | `results/split_cifar100/<mode>/`; resumable; see [protocol](../docs/SPLIT_CIFAR100.md) |
+| [probe_split_cifar100_ewc.py](probe_split_cifar100_ewc.py) | Training-only EWC lambda stability probe for CIFAR | `results/split_cifar100/ewc_lambda_probe.json` |
+| [plot_split_cifar100.py](plot_split_cifar100.py) | Plot a saved CIFAR bundle (same six figure families as Split-MNIST) | PNG/PDF in the bundle's `plots/` |
+| [report_split_cifar100.py](report_split_cifar100.py) | Re-render a saved CIFAR bundle without training | `REPORT.md`, `accuracy_matrices.json`, summary CSV/Markdown |
 | [research_actions.py](research_actions.py) | Prepare shared inputs, run distributed shards, and collect a complete experiment | Prepared configuration, raw/worker records, validation, final reports |
 
 Start with the [runbook](RESEARCH_BENCHMARK.md) for exact commands. The [protocol](../docs/RESEARCH_BENCHMARK.md) defines dataset order, method differences, metrics, and interpretation.
@@ -26,6 +30,7 @@ Supporting modules are not standalone commands:
 | [research_state.py](research_state.py) | Per-image checkpoint restoration, state hashes, and order-independent evaluation |
 | [research_memory.py](research_memory.py) | Persistent array inventory and actual FastStore occupancy |
 | [research_results.py](research_results.py) | Metrics, digests, atomic writes, result validation, aggregation |
+| [split_cifar100_models.py](split_cifar100_models.py) | Allocation-free, bitwise-identical subclasses of the dense baselines used for 3,072-input CIFAR runs |
 
 ## Dataset-free checks
 

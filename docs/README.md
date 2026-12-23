@@ -27,6 +27,7 @@ This documentation describes the code and artifacts in this checkout. Start with
 | --- | --- |
 | [Research protocol and results](RESEARCH_BENCHMARK.md) | Dataset, methods, metrics, evaluation isolation, cloud execution, and the completed full-data record |
 | [Full benchmark evidence](../results/research_benchmark/full/README.md) | Original report, all six plot families, summaries, validation, and source provenance |
+| [Split CIFAR-100 baselines](SPLIT_CIFAR100.md) | 10-task CIFAR-100 Class-IL protocol for the five dense baselines: class order, representation, 64 KiB replay check, commands, results |
 | [Benchmark runbook](../experiments/RESEARCH_BENCHMARK.md) | Exact commands, CLI defaults, resume behavior, and regeneration |
 | [Experiment catalog](../experiments/README.md) | Diagnostic scripts, outputs, and historical versus research scope |
 | [Result artifact guide](../results/README.md) | Provenance, artifact layout, generated files, and accounting caveats |

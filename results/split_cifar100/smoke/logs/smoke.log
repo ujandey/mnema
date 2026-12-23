@@ -1,0 +1,67 @@
+  seed 0 | Naive MLP | task 1/10 | train=1000
+  seed 0 | Naive MLP | task 2/10 | train=1000
+  seed 0 | Naive MLP | task 3/10 | train=1000
+  seed 0 | Naive MLP | task 4/10 | train=1000
+  seed 0 | Naive MLP | task 5/10 | train=1000
+  seed 0 | Naive MLP | task 6/10 | train=1000
+  seed 0 | Naive MLP | task 7/10 | train=1000
+  seed 0 | Naive MLP | task 8/10 | train=1000
+  seed 0 | Naive MLP | task 9/10 | train=1000
+  seed 0 | Naive MLP | task 10/10 | train=1000
+Done seed 0 | Naive MLP: final ACC 2.40% | forgetting 25.28 pp | 17s
+  seed 0 | Replay-300 (Research) | task 1/10 | train=1000
+  seed 0 | Replay-300 (Research) | task 2/10 | train=1000
+  seed 0 | Replay-300 (Research) | task 3/10 | train=1000
+  seed 0 | Replay-300 (Research) | task 4/10 | train=1000
+  seed 0 | Replay-300 (Research) | task 5/10 | train=1000
+  seed 0 | Replay-300 (Research) | task 6/10 | train=1000
+  seed 0 | Replay-300 (Research) | task 7/10 | train=1000
+  seed 0 | Replay-300 (Research) | task 8/10 | train=1000
+  seed 0 | Replay-300 (Research) | task 9/10 | train=1000
+  seed 0 | Replay-300 (Research) | task 10/10 | train=1000
+Done seed 0 | Replay-300 (Research): final ACC 4.76% | forgetting 26.33 pp | 14s
+  seed 0 | Replay-64KiB | task 1/10 | train=1000
+  seed 0 | Replay-64KiB | task 2/10 | train=1000
+  seed 0 | Replay-64KiB | task 3/10 | train=1000
+  seed 0 | Replay-64KiB | task 4/10 | train=1000
+  seed 0 | Replay-64KiB | task 5/10 | train=1000
+  seed 0 | Replay-64KiB | task 6/10 | train=1000
+  seed 0 | Replay-64KiB | task 7/10 | train=1000
+  seed 0 | Replay-64KiB | task 8/10 | train=1000
+  seed 0 | Replay-64KiB | task 9/10 | train=1000
+  seed 0 | Replay-64KiB | task 10/10 | train=1000
+Done seed 0 | Replay-64KiB: final ACC 3.57% | forgetting 30.41 pp | 14s
+  seed 0 | EWC | task 1/10 | train=1000
+  seed 0 | EWC | task 2/10 | train=1000
+  seed 0 | EWC | task 3/10 | train=1000
+  seed 0 | EWC | task 4/10 | train=1000
+  seed 0 | EWC | task 5/10 | train=1000
+  seed 0 | EWC | task 6/10 | train=1000
+  seed 0 | EWC | task 7/10 | train=1000
+  seed 0 | EWC | task 8/10 | train=1000
+  seed 0 | EWC | task 9/10 | train=1000
+  seed 0 | EWC | task 10/10 | train=1000
+Done seed 0 | EWC: final ACC 2.66% | forgetting 22.97 pp | 86s
+  seed 0 | DER++-300 | task 1/10 | train=1000
+  seed 0 | DER++-300 | task 2/10 | train=1000
+  seed 0 | DER++-300 | task 3/10 | train=1000
+  seed 0 | DER++-300 | task 4/10 | train=1000
+  seed 0 | DER++-300 | task 5/10 | train=1000
+  seed 0 | DER++-300 | task 6/10 | train=1000
+  seed 0 | DER++-300 | task 7/10 | train=1000
+  seed 0 | DER++-300 | task 8/10 | train=1000
+  seed 0 | DER++-300 | task 9/10 | train=1000
+  seed 0 | DER++-300 | task 10/10 | train=1000
+Done seed 0 | DER++-300: final ACC 3.63% | forgetting 26.23 pp | 47s
+  seed 0 | MNEMA | task 1/10 | train=1000
+  seed 0 | MNEMA | task 2/10 | train=1000
+  seed 0 | MNEMA | task 3/10 | train=1000
+  seed 0 | MNEMA | task 4/10 | train=1000
+  seed 0 | MNEMA | task 5/10 | train=1000
+  seed 0 | MNEMA | task 6/10 | train=1000
+  seed 0 | MNEMA | task 7/10 | train=1000
+  seed 0 | MNEMA | task 8/10 | train=1000
+  seed 0 | MNEMA | task 9/10 | train=1000
+  seed 0 | MNEMA | task 10/10 | train=1000
+Done seed 0 | MNEMA: final ACC 1.03% | forgetting 5.20 pp | 586s
+SMOKE TEST (one seed, reduced training stream): finished. Outputs: /home/runner/work/mnema/mnema/results/split_cifar100/smoke

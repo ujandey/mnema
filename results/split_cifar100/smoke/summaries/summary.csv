@@ -1,0 +1,7 @@
+method,n_seeds,final_acc_mean,final_acc_sd,forgetting_pp_mean,forgetting_pp_sd,resident_array_bytes,replay_buffer_bytes,replay_capacity
+Naive MLP,1,2.4000,,25.2778,,3249552,,
+Replay-300 (Research),1,4.7600,,26.3333,,4171468,921916,300
+Replay-64KiB,1,3.5700,,30.4111,,3314101,64549,21
+EWC,1,2.6600,,22.9667,,61741488,,
+DER++-300,1,3.6300,,26.2333,,4291468,1041916,300
+MNEMA,1,1.0300,,5.2000,,36832860,,

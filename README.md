@@ -71,12 +71,13 @@ The [architecture guide](docs/ARCHITECTURE.md) explains the exact implementation
 
 ## Evidence and current status
 
-Three result families exist and use different protocols:
+Four result families exist and use different protocols:
 
 | Result family | Data and replication | Where to read it |
 | --- | --- | --- |
 | Completed full research benchmark | All 60,000 training / 10,000 test images; seeds 0-9; six methods | [Full report and evidence bundle](results/research_benchmark/full/README.md) |
 | Checked-in debug run | 100 train / 100 test images per task; seed 0; six methods | [Debug report](results/research_benchmark/quick/BENCHMARK_REPORT.md) |
+| Split CIFAR-100 | 10 tasks x 10 classes; five dense baselines + MNEMA; seeds 0-9 | [CIFAR protocol and results](docs/SPLIT_CIFAR100.md) |
 | Historical experiments | Small subsets; older evaluation and replay behavior | [Historical artifact guide](results/README.md#historical-artifacts) |
 
 The full benchmark is complete: **60 of 60 seed-method runs**, with all saved-artifact validation checks passing. The report, summaries, plots, raw records, and worker metadata were imported from the supplied `cognx_benchmarking` folder. The [import audit](results/research_benchmark/full/IMPORT_VALIDATION.json) independently checked their consistency without rerunning training or inference. Original files and source identifiers are preserved.
@@ -112,6 +113,28 @@ MNEMA has the lowest observed mean forgetting; DER++-300 has the highest observe
 
 The full record was created on September 11, 2026, with source commit `fe86ec1c6abc600dda8ec50565a551af4e5434bd`. The current checkout is not byte-identical to that source manifest; see [provenance and reproduction limits](results/research_benchmark/full/README.md#provenance-and-reproduction). Quick results remain available for pipeline debugging and do not replace this full comparison.
 
+### Split CIFAR-100
+
+The five dense baselines and MNEMA were also run on a harder class-incremental stream: CIFAR-100 split into 10 tasks of 10 classes, with one fixed class order, seeds 0-9 and all 50,000 training / 10,000 test images. The baselines use a 3072-256-100 MLP on raw pixels, one pass, batch size 1. MNEMA uses its Split-MNIST settings with only the input width (3,072) and class count (100) changed. Values are the mean +/- sample SD over ten seeds.
+
+| Method | Final ACC (%) | Forgetting (pp) | Resident arrays (bytes) | Replay buffer |
+| --- | ---: | ---: | ---: | ---: |
+| Naive MLP | 2.67 +/- 0.47 | 30.44 +/- 0.97 | 3,249,552 | - |
+| Replay-300 (Research) | 5.56 +/- 0.47 | 33.66 +/- 0.93 | 4,171,468 | 300 rows / 921,916 B |
+| Replay-64KiB | 3.96 +/- 0.42 | 38.22 +/- 1.15 | 3,314,101 | 21 rows / 64,549 B |
+| EWC | 2.79 +/- 0.41 | 30.02 +/- 1.31 | 61,741,488 | - |
+| DER++-300 | 4.48 +/- 0.48 | 32.26 +/- 1.20 | 4,291,468 | 300 rows / 1,041,916 B |
+| MNEMA | 1.01 +/- 0.04 | 7.77 +/- 1.07 | 36,832,860 | FastStore <= 319 rows / 66,352 B peak |
+
+**MNEMA does not work on this benchmark with its Split-MNIST settings.** It ends at chance (1.01 +/- 0.04%). Its low forgetting (7.8 pp) does not mean better retention; it never learns much to forget. Even just after training on a task it is often near 10% on that task, the signature of predicting one class for most images. Its 64 KiB FastStore holds at most 319 rows for 100 classes (about 3 per class, vs about 260 per class on MNIST). It filled within the first task and exceeded its configured budget on 96% of training steps (the known 205- vs 208-byte row accounting mismatch). On Split-MNIST, MNEMA had the lowest forgetting at 77% accuracy; that advantage does not transfer to raw CIFAR pixels unchanged. Read the forgetting-vs-memory plot with this in mind: MNEMA's low point there reflects no learning, not good retention.
+
+Among the baselines, all end below 6% accuracy (chance is 1%). Replay-300 is highest, and the 21-image 64 KiB buffer recovers only part of its gain. Forgetting is similar across methods, and higher for replay, because forgetting is measured from each task's best earlier accuracy and replay reaches higher peaks. EWC uses lambda = 1, chosen for training stability, and ends close to Naive. These are protocol baselines, not competitive CIFAR results.
+
+![Split CIFAR-100 final accuracy across ten seeds](results/split_cifar100/full/plots/final_accuracy.png)
+![Split CIFAR-100 continual-learning progress](results/split_cifar100/full/plots/continual_learning_progress.png)
+
+[Protocol](docs/SPLIT_CIFAR100.md) · [Full report](results/split_cifar100/full/REPORT.md) · [Per-seed accuracy matrices](results/split_cifar100/full/accuracy_matrices.json) · [Summary CSV](results/split_cifar100/full/summaries/summary.csv)
+
 ## Reproduce the full protocol
 
 The completed report can be read without running an experiment. To produce a new full run after verifying the research environment, run all 60 seed-method pairs sequentially:
@@ -130,7 +153,7 @@ A lightweight CI workflow runs the research tests and calibration check on pushe
 | --- | --- |
 | [mnema/](mnema/) | Encoder, separator, fast store, cortex, readout, controller, consolidation |
 | [baselines/](baselines/) | Historical MLP and research Naive, Replay, EWC, DER++ implementations |
-| [benchmarks/](benchmarks/) | MNIST loading, verification, and task streams |
+| [benchmarks/](benchmarks/) | MNIST and CIFAR-100 loading, verification, and task streams |
 | [instrument/](instrument/) | Operation counters and technology cards |
 | [experiments/](experiments/README.md) | Runners, auditing, validation, plotting, reporting |
 | [tests/](tests/) | Research protocol and distributed artifact integrity checks |
