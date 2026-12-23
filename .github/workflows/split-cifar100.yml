@@ -59,7 +59,10 @@ jobs:
           assert hashlib.md5(path.read_bytes()).hexdigest() == cifar.EXPECTED_MD5
           PY
       - name: One-seed smoke test
-        run: python experiments/run_split_cifar100.py --mode smoke 2>&1 | tee smoke.log
+        run: |
+          python experiments/run_split_cifar100.py --mode smoke 2>&1 | tee smoke.log
+          python experiments/plot_split_cifar100.py results/split_cifar100/smoke
+          python experiments/report_split_cifar100.py results/split_cifar100/smoke
         shell: bash
       - uses: actions/upload-artifact@v4
         if: always()
@@ -171,6 +174,8 @@ jobs:
           # Every pair must be resumed from its shard, never retrained here.
           test "$(grep -c '^Resume: verified' collect.log)" -eq 50
           if grep -q '^Done seed' collect.log; then echo 'A pair was retrained during collect'; exit 1; fi
+          python experiments/plot_split_cifar100.py results/split_cifar100/full
+          python experiments/report_split_cifar100.py results/split_cifar100/full
           cat results/split_cifar100/full/REPORT.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:

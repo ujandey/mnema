@@ -127,6 +127,9 @@ The five dense baselines were also run on a harder class-incremental stream: CIF
 
 All five methods end below 6% accuracy (chance is 1%). Replay-300 is highest, and the 21-image 64 KiB buffer recovers only part of its gain. Forgetting is similar across methods, and higher for replay, because forgetting is measured from each task's best earlier accuracy and replay reaches higher peaks. EWC uses lambda = 1, chosen for training stability, and ends close to Naive. These are protocol baselines, not competitive CIFAR results.
 
+![Split CIFAR-100 final accuracy across ten seeds](results/split_cifar100/full/plots/final_accuracy.png)
+![Split CIFAR-100 continual-learning progress](results/split_cifar100/full/plots/continual_learning_progress.png)
+
 [Protocol](docs/SPLIT_CIFAR100.md) · [Full report](results/split_cifar100/full/REPORT.md) · [Per-seed accuracy matrices](results/split_cifar100/full/accuracy_matrices.json) · [Summary CSV](results/split_cifar100/full/summaries/summary.csv)
 
 ## Reproduce the full protocol

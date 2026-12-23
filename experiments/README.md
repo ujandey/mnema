@@ -17,6 +17,7 @@ The full-data experiment has already completed. Its [report, summaries, and plot
 | [check_ewc_sanity.py](check_ewc_sanity.py) | Audit the existing quick EWC configuration and updates | `ewc_sanity.json` and `EWC_SANITY_CHECK.md` inside the quick bundle |
 | [run_split_cifar100.py](run_split_cifar100.py) | Split CIFAR-100 Class-IL for the five dense baselines (`--mode smoke` or `full`) | `results/split_cifar100/<mode>/`; resumable; see [protocol](../docs/SPLIT_CIFAR100.md) |
 | [probe_split_cifar100_ewc.py](probe_split_cifar100_ewc.py) | Training-only EWC lambda stability probe for CIFAR | `results/split_cifar100/ewc_lambda_probe.json` |
+| [plot_split_cifar100.py](plot_split_cifar100.py) | Plot a saved CIFAR bundle (same six figure families as Split-MNIST) | PNG/PDF in the bundle's `plots/` |
 | [report_split_cifar100.py](report_split_cifar100.py) | Re-render a saved CIFAR bundle without training | `REPORT.md`, `accuracy_matrices.json`, summary CSV/Markdown |
 | [research_actions.py](research_actions.py) | Prepare shared inputs, run distributed shards, and collect a complete experiment | Prepared configuration, raw/worker records, validation, final reports |
 

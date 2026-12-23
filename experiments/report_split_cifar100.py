@@ -87,6 +87,14 @@ def write_report(output, config, results, summary):
     mode_flag = f"--mode {config['mode']}" + (f" --smoke-train {config['train_per_task']}"
                                               if config["mode"] == "smoke" and config["train_per_task"] != 1000 else "")
     seeds_flag = "" if len(config["seeds"]) == (1 if config["mode"] == "smoke" else 10) else f" --seeds {len(config['seeds'])}"
+    plot_names = [("final_accuracy", "Final accuracy"), ("forgetting", "Forgetting"),
+                  ("continual_learning_progress", "Continual-learning progress"),
+                  ("retention_matrices", "Retention matrices"), ("accuracy_vs_memory", "Accuracy vs memory"),
+                  ("forgetting_vs_memory", "Forgetting vs memory")]
+    present = [(f, t) for f, t in plot_names if (output / "plots" / f"{f}.png").exists()]
+    plots_text = "" if not present else "\n## Figures\n\n" + "\n".join(
+        f"![{t}](plots/{f}.png)" for f, t in present) + (
+        "\n\nPNG and PDF in `plots/`; regenerate with `python experiments/plot_split_cifar100.py <bundle>`.\n")
     seed_text = (f"seed {config['seeds'][0]}" if len(config["seeds"]) == 1
                  else f"seeds {config['seeds'][0]}-{config['seeds'][-1]}")
     report = f"""# Split CIFAR-100 baseline report: {config['label']}
@@ -101,6 +109,7 @@ After each task, the full test set of every seen task is evaluated. Values are t
 Final ACC = mean accuracy over all ten tasks after the last task. Forgetting = mean over tasks 1-9 of
 (best earlier accuracy - final accuracy), in percentage points. No significance test is claimed.
 {ewc_text}
+{plots_text}
 ## Seen-class accuracy after each task (mean %)
 
 | Method | {' | '.join(f'T{t + 1}' for t in range(n_tasks))} |

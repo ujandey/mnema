@@ -18,6 +18,18 @@ Final ACC = mean accuracy over all ten tasks after the last task. Forgetting = m
 
 EWC stability margin: the largest lr*lambda*sum F over all weights, snapshots and seeds is 0.103 (explicit SGD requires < 2).
 
+
+## Figures
+
+![Final accuracy](plots/final_accuracy.png)
+![Forgetting](plots/forgetting.png)
+![Continual-learning progress](plots/continual_learning_progress.png)
+![Retention matrices](plots/retention_matrices.png)
+![Accuracy vs memory](plots/accuracy_vs_memory.png)
+![Forgetting vs memory](plots/forgetting_vs_memory.png)
+
+PNG and PDF in `plots/`; regenerate with `python experiments/plot_split_cifar100.py <bundle>`.
+
 ## Seen-class accuracy after each task (mean %)
 
 | Method | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 | T9 | T10 |

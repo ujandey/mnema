@@ -19,6 +19,12 @@ Produced by GitHub Actions run [51142580392](https://github.com/ujandey/mnema/ac
 - **Accuracy:** every method ends below 6% (chance is 1%). Replay-300 > DER++-300 > Replay-64KiB > EWC ~ Naive.
 - **Forgetting:** forgetting is measured from each task's best earlier accuracy. Replay methods learn each new task better (higher peaks), so their forgetting is *larger* than Naive's even though their final accuracy is higher.
 - **Per seed:** the [full report](../results/split_cifar100/full/REPORT.md) has per-seed values, seen-class curves and the 64 KiB budget check. All 50 accuracy matrices are in [`accuracy_matrices.json`](../results/split_cifar100/full/accuracy_matrices.json).
+- **Figures:** the same six figure families as Split-MNIST are in [`results/split_cifar100/full/plots/`](../results/split_cifar100/full/plots/) (PNG + PDF).
+
+![Final accuracy](../results/split_cifar100/full/plots/final_accuracy.png)
+![Continual-learning progress](../results/split_cifar100/full/plots/continual_learning_progress.png)
+![Retention matrices](../results/split_cifar100/full/plots/retention_matrices.png)
+
 - **Smoke test:** the one-seed run that gates the full runs is in [`results/split_cifar100/smoke/`](../results/split_cifar100/smoke/REPORT.md).
 
 ## Data and task stream
@@ -130,6 +136,7 @@ The CIFAR archive is cached between jobs and re-verified against its MD5. Host d
 | `accuracy_matrices.json` | Per-seed, per-method 10x10 accuracy matrices |
 | `raw/seed_<s>_<method>.json` | Sealed run record: matrix, metrics, prediction digests, memory per task, replay budget check, EWC gains, timing |
 | `summaries/summary.json`, `summary.csv`, `summary_table.md` | Mean / sample SD of final accuracy and forgetting, mean matrices, seen-class curves, memory |
+| `plots/` | Final accuracy, forgetting, progress curves, retention matrices, accuracy/forgetting vs memory (PNG + PDF) |
 | `REPORT.md` | Human-readable report |
 
 ## Limitations
