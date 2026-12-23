@@ -20,6 +20,7 @@ from baselines.research_mlp import ResearchMLP, normalize
 from baselines.research_replay import ReplayMLP
 from baselines.ewc import EWC
 from baselines.derpp import DERPP
+from experiments.research_state import CheckpointInference
 
 RING = 3  # max simultaneously live gradient dicts in any parent observe() (DER++: 3)
 
@@ -111,3 +112,25 @@ class FastEWC(FastUpdatesMixin, EWC):
         self.fishers.append(fisher)
         self.optima.append({k: v.copy() for k, v in self.parameters().items()})
         self.fisher_sample_counts.append(len(indices))
+
+
+class ClassCountCheckpointInference(CheckpointInference):
+    """Split-MNIST checkpoint-isolated MNEMA inference, generalized from 10 to n classes.
+
+    Identical restoration semantics: every image starts from the same trained
+    checkpoint, including RNG state. Only the output-shape assertions change.
+    """
+    def __init__(self, model, n_classes):
+        super().__init__(model)
+        self.n_classes = n_classes
+
+    def predict(self, raw_image, instrument=None):
+        try:
+            output = self.model.step(normalize(raw_image), is_training=False, instrument=instrument)
+            probabilities = np.asarray(output["probabilities"])
+            assert probabilities.shape == (self.n_classes,) and np.isfinite(probabilities).all()
+            prediction = int(output["prediction"])
+            assert 0 <= prediction < self.n_classes
+            return prediction
+        finally:
+            self.restore()

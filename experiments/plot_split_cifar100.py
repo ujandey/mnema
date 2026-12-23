@@ -24,8 +24,8 @@ from matplotlib.colors import LinearSegmentedColormap
 import numpy as np
 
 SLUGS = {"Naive MLP": "naive", "Replay-300 (Research)": "replay300", "Replay-64KiB": "replay64kib",
-         "EWC": "ewc", "DER++-300": "derpp300"}
-SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]  # validated light slots 1-5
+         "EWC": "ewc", "DER++-300": "derpp300", "MNEMA": "mnema"}
+SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]  # validated light slots 1-6
 INK, INK_2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 BLUE_RAMP = ["#ffffff", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
 
@@ -114,7 +114,8 @@ def generate_plots(directory):
         ax.margins(y=0.25)
         ax.set(xlabel="Final auxiliary continual-learning payload (KiB, symlog; Naive = 0)", ylabel=ylabel, title=title)
         ax.text(0.01, 0.02, "Replay/DER++: allocated buffer + counters. EWC: Fisher diagonals + parameter snapshots.\n"
-                "All methods also hold the same 3,249,552-byte MLP. Not exact memory matching.",
+                "MNEMA: active FastStore payload (cortex/separator state reported separately). Dense methods also\n"
+                "hold the same 3,249,552-byte MLP. Not exact memory matching.",
                 transform=ax.transAxes, fontsize=8, color=INK_2)
         fig.canvas.draw()
         boxes = []

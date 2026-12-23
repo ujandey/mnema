@@ -54,7 +54,11 @@ def write_report(output, config, results, summary):
     rows = ["| Method | Final ACC (%) | Forgetting (pp) | Resident arrays (bytes) | Replay buffer |",
             "| --- | ---: | ---: | ---: | ---: |"]
     for method, e in summary["methods"].items():
-        buffer = f"{e['replay_capacity']} rows / {e['replay_buffer_bytes']:,} B" if e["replay_capacity"] else "-"
+        if e.get("faststore"):
+            buffer = (f"FastStore <= {e['faststore']['peak_active_rows']} rows / "
+                      f"{e['faststore']['peak_actual_payload_bytes']:,} B peak")
+        else:
+            buffer = f"{e['replay_capacity']} rows / {e['replay_buffer_bytes']:,} B" if e["replay_capacity"] else "-"
         rows.append(f"| {method} | {_fmt(e['final_acc'])} | {_fmt(e['forgetting'])} | "
                     f"{e['resident_array_bytes']:,} | {buffer} |")
     table = "\n".join(rows)
@@ -83,6 +87,10 @@ def write_report(output, config, results, summary):
     ewc_text = "" if not ewc else (
         f"\nEWC stability margin: the largest lr*lambda*sum F over all weights, snapshots and seeds is "
         f"{max(max(g) for g in ewc):.3f} (explicit SGD requires < 2).\n")
+    mnema_text = "" if "mnema_parameters" not in config else (
+        f"\nMNEMA uses its Split-MNIST settings with n_in={config['mnema_parameters']['n_in']} and "
+        f"d={config['mnema_parameters']['d']}. {config['mnema_note']} MNEMA is evaluated one image at a time from "
+        "an identical restored checkpoint; the dense baselines use batched inference.\n")
     hp, sizes, budget_cfg = config["hyperparameters"], config["task_sizes"], config["training_budget"]
     mode_flag = f"--mode {config['mode']}" + (f" --smoke-train {config['train_per_task']}"
                                               if config["mode"] == "smoke" and config["train_per_task"] != 1000 else "")
@@ -108,7 +116,7 @@ After each task, the full test set of every seen task is evaluated. Values are t
 
 Final ACC = mean accuracy over all ten tasks after the last task. Forgetting = mean over tasks 1-9 of
 (best earlier accuracy - final accuracy), in percentage points. No significance test is claimed.
-{ewc_text}
+{ewc_text}{mnema_text}
 {plots_text}
 ## Seen-class accuracy after each task (mean %)
 
@@ -160,7 +168,7 @@ def main(argv=None):
     config = json.loads((directory / "config.json").read_text(encoding="utf-8"))
     summary = json.loads((directory / "summaries" / "summary.json").read_text(encoding="utf-8"))
     slugs = {"Naive MLP": "naive", "Replay-300 (Research)": "replay300", "Replay-64KiB": "replay64kib",
-             "EWC": "ewc", "DER++-300": "derpp300"}
+             "EWC": "ewc", "DER++-300": "derpp300", "MNEMA": "mnema"}
     results = [json.loads(p.read_text(encoding="utf-8"))
                for s in config["seeds"] for m in config["methods"]
                if (p := directory / "raw" / f"seed_{s}_{slugs[m]}.json").exists()]

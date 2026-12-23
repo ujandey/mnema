@@ -1,7 +1,7 @@
 # Copyright (c) 2026 COGNX
 # SPDX-License-Identifier: Apache-2.0
 # See the LICENSE file at the repository root for the full terms.
-"""Split CIFAR-100 Class-IL baselines (10 tasks x 10 classes); resumable.
+"""Split CIFAR-100 Class-IL: five dense baselines + MNEMA (10 tasks x 10 classes); resumable.
 
 Run ``--mode smoke`` (seed 0, reduced training stream) before ``--mode full``.
 Outputs go to results/split_cifar100/<mode>/, separate from Split-MNIST.
@@ -29,13 +29,17 @@ import numpy as np
 from baselines.research_mlp import normalize
 from benchmarks import research_split_cifar100 as cifar
 from benchmarks.research_split_mnist import sequence_hash
-from experiments.research_memory import memory_report
+from experiments.research_memory import memory_report, faststore_memory
 from experiments.research_results import atomic_json, digest, seal_result, statistics
 from experiments.research_state import state_hash
-from experiments.split_cifar100_models import FastMLP, FastReplayMLP, FastEWC, FastDERPP
+from experiments.split_cifar100_models import (FastMLP, FastReplayMLP, FastEWC, FastDERPP,
+                                               ClassCountCheckpointInference)
+from mnema.model import MNEMA
 
 METHODS = {"Naive MLP": "naive", "Replay-300 (Research)": "replay300",
-           "Replay-64KiB": "replay64kib", "EWC": "ewc", "DER++-300": "derpp300"}
+           "Replay-64KiB": "replay64kib", "EWC": "ewc", "DER++-300": "derpp300", "MNEMA": "mnema"}
+# Split-MNIST MNEMA settings; only the input width and class count change for CIFAR.
+MNEMA_PARAMETERS = {"n_in": cifar.N_INPUT, "n_s": 16384, "k": 64, "d": cifar.N_CLASSES, "budget_bytes": 65536}
 REPLAY_BUDGET_BYTES = 65536
 HIDDEN = 256
 EVAL_BATCH = 1000
@@ -48,6 +52,8 @@ def build_model(method, seed, config):
     random.seed(seed)
     hp = config["hyperparameters"]
     shape = {"n_in": cifar.N_INPUT, "n_hidden": HIDDEN, "n_out": cifar.N_CLASSES, "lr": hp["lr"]}
+    if method == "MNEMA":
+        return MNEMA(**MNEMA_PARAMETERS)
     if method == "Naive MLP":
         return FastMLP(**shape)
     if method.startswith("Replay"):
@@ -78,11 +84,25 @@ def metrics(matrix):
             "seen_accuracy": [float(np.mean(matrix[t][:t + 1]) * 100) for t in range(n)]}
 
 
-def evaluate_seen(model, data, tests, task):
-    """Batched, label-free, task-ID-free inference on every seen task's test set."""
+def evaluate_seen(model, data, tests, task, is_mnema=False):
+    """Label-free, task-ID-free inference on every seen task's test set.
+
+    Dense baselines: batched forward. MNEMA: per image from an identical restored
+    checkpoint (Split-MNIST semantics), with a reverse-order check at the last task.
+    """
     before = state_hash(model)
     row, digests = [], []
+    checkpoint = ClassCountCheckpointInference(model, cifar.N_CLASSES) if is_mnema else None
+    final = task == len(tests) - 1
     for indices in tests[:task + 1]:
+        if is_mnema:
+            predictions = np.array([checkpoint.predict(data["test_img"][i]) for i in indices], dtype=np.uint8)
+            if final:
+                backwards = np.array([checkpoint.predict(data["test_img"][i]) for i in indices[::-1]], dtype=np.uint8)
+                assert np.array_equal(predictions, backwards[::-1]), "Test order changed MNEMA predictions"
+            row.append(float(np.mean(predictions == data["test_lbl"][indices])))
+            digests.append(hashlib.sha256(predictions.tobytes()).hexdigest())
+            continue
         predictions = np.concatenate([
             model.forward(normalize(data["test_img"][indices[i:i + EVAL_BATCH]]))[1].argmax(axis=1)
             for i in range(0, len(indices), EVAL_BATCH)]).astype(np.uint8)
@@ -117,11 +137,24 @@ def run_one(data, trains, tests, seed, method, config):
     n_tasks = len(trains)
     matrix, prediction_digests, memory = [], [], []
     fisher_counts, step_gains = [], []
+    is_mnema = method == "MNEMA"
+    monitor = {"observations": 0, "over_budget_observations": 0, "max_actual_active_payload_bytes": 0,
+               "max_implementation_occupancy_bytes": 0, "max_active_rows": 0}
     started = time.perf_counter()
     for task, order in enumerate(trains):
         print(f"  seed {seed} | {method} | task {task + 1}/{n_tasks} | train={len(order)}", flush=True)
         for index in order:
-            model.observe(data["train_img"][index], int(data["train_lbl"][index]))
+            if is_mnema:
+                model.step(normalize(data["train_img"][index]), y=int(data["train_lbl"][index]), is_training=True)
+                current = faststore_memory(model.store)
+                monitor["observations"] += 1
+                monitor["over_budget_observations"] += int(current["actual_exceeds_configured_budget"])
+                for key, field in (("max_actual_active_payload_bytes", "actual_active_payload_bytes"),
+                                   ("max_implementation_occupancy_bytes", "implementation_occupancy_bytes"),
+                                   ("max_active_rows", "active_rows")):
+                    monitor[key] = max(monitor[key], current[field])
+            else:
+                model.observe(data["train_img"][index], int(data["train_lbl"][index]))
         if method == "EWC" and task < n_tasks - 1:
             limit = config["hyperparameters"]["fisher_samples"]
             fisher_indices = order if limit == 0 else order[:limit]
@@ -129,10 +162,10 @@ def run_one(data, trains, tests, seed, method, config):
             fisher_counts.append(len(fisher_indices))
             lr, lam = config["hyperparameters"]["lr"], config["hyperparameters"]["ewc_lambda"]
             step_gains.append(max(float((lr * lam * sum(f[k] for f in model.fishers)).max()) for k in model.fishers[0]))
-        row, digests = evaluate_seen(model, data, tests, task)
+        row, digests = evaluate_seen(model, data, tests, task, is_mnema)
         matrix.append(row)
         prediction_digests.append(digests)
-        report = memory_report(model)
+        report = memory_report(model, is_mnema)
         report.pop("array_inventory")
         memory.append(report)
     result = {"status": "complete", "mode": config["mode"], "label": config["label"],
@@ -144,7 +177,8 @@ def run_one(data, trains, tests, seed, method, config):
               "replay_budget_check": replay_budget_check(model) if hasattr(model, "buffer") else None,
               "training_samples": int(sum(map(len, trains))),
               "evaluation_samples": int(sum(len(i) for t in range(n_tasks) for i in tests[:t + 1])),
-              "optimizer_updates": model.updates, "replay_draws": model.replay_draws,
+              "optimizer_updates": getattr(model, "updates", None), "replay_draws": getattr(model, "replay_draws", None),
+              "faststore_monitor": monitor if is_mnema else None,
               "fisher_sample_counts": fisher_counts,
               "ewc_max_step_gain_after_task": step_gains or None, "host": host_info(), "wall_time_s": time.perf_counter() - started}
     del model
@@ -164,7 +198,8 @@ def valid_result(result, config, seed, method, stream_hashes):
 
 
 def source_manifest():
-    paths = [ROOT / p for p in ("baselines/mlp.py", "baselines/research_mlp.py", "baselines/research_replay.py",
+    paths = sorted((ROOT / "mnema").glob("*.py"))
+    paths += [ROOT / p for p in ("baselines/mlp.py", "baselines/research_mlp.py", "baselines/research_replay.py",
                                 "baselines/ewc.py", "baselines/derpp.py", "benchmarks/research_split_cifar100.py",
                                 "benchmarks/research_split_mnist.py", "experiments/research_memory.py",
                                 "experiments/research_results.py", "experiments/research_state.py",
@@ -236,6 +271,10 @@ def build_config(args, data):
         "training_budget": {"epochs": 1, "batch_size": 1, "optimizer": "plain SGD, constant lr",
                             "updates_per_method": sum(s["train"] for s in sizes),
                             "replay_batch_size": 1, "note": "Single online pass, identical to the Split-MNIST protocol"},
+        "mnema_parameters": MNEMA_PARAMETERS,
+        "mnema_note": ("Split-MNIST MNEMA settings unchanged except n_in=3072 and d=100. The configured 64 KiB "
+                       "FastStore budget counts 2*d+5 = 205 bytes per row (actual 208), i.e. at most 319 active rows "
+                       "for 100 classes; MNEMA's other state (cortex, eligibility, separator) is reported separately."),
         "hyperparameters": {"lr": args.lr, "replay_capacity": 300, "replay_budget_bytes": REPLAY_BUDGET_BYTES,
                             "replay_policy": "reservoir; sample before insertion; mean current+replay CE",
                             "ewc_lambda": args.ewc_lambda, "fisher_samples": args.fisher_samples,
@@ -249,7 +288,9 @@ def build_config(args, data):
                                           "Nothing tuned on CIFAR test data")},
         "protocol": {"class_il": True, "task_id_at_inference": False, "n_tasks": cifar.N_TASKS,
                      "evaluation": "after each task, all test images of every seen task (1,000 per task); unseen tasks are not evaluated",
-                     "inference": f"batched forward ({EVAL_BATCH} images), argmax over all 100 logits; state hash checked unchanged",
+                     "inference": (f"dense baselines: batched forward ({EVAL_BATCH} images), argmax over all 100 logits. "
+                                   "MNEMA: one image at a time from an identical restored checkpoint (incl. RNG), "
+                                   "reverse-order check at the final checkpoint. State hash checked unchanged"),
                      "final_acc": "mean_j R[9,j] (equals accuracy over all 10,000 test images)",
                      "forgetting": "mean_{j=0..8}(max_{t=j..8} R[t,j] - R[9,j]) in pp; negative allowed",
                      "aggregation": "mean and sample SD (ddof=1) across seeds",
@@ -305,6 +346,10 @@ def aggregate(config, results):
             "replay_buffer_bytes": runs[0]["memory_final"].get("buffer_bytes"),
             "replay_capacity": runs[0]["memory_final"].get("replay_capacity"),
             "wall_time_s": statistics([r["wall_time_s"] for r in runs]),
+            "faststore": None if method != "MNEMA" else {
+                "peak_active_rows": max(r["faststore_monitor"]["max_active_rows"] for r in runs),
+                "peak_actual_payload_bytes": max(r["faststore_monitor"]["max_actual_active_payload_bytes"] for r in runs),
+                "over_budget_observations": sum(r["faststore_monitor"]["over_budget_observations"] for r in runs)},
         }
     expected = len(config["seeds"]) * len(config["methods"])
     return {"mode": config["mode"], "label": config["label"], "config_id": config["config_id"],

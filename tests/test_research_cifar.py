@@ -144,7 +144,8 @@ class EndToEndTests(unittest.TestCase):
         data = synthetic()
         with tempfile.TemporaryDirectory() as directory, \
                 patch.object(cifar, "load_cifar100", return_value=data), \
-                patch.object(runner, "HIDDEN", 8):
+                patch.object(runner, "HIDDEN", 8), \
+                patch.dict(runner.MNEMA_PARAMETERS, {"n_s": 512, "k": 16}):
             out = Path(directory) / "smoke"
             argv = ["--mode", "smoke", "--smoke-train", "20", "--output", str(out), "--fisher-samples", "5"]
             runner.main(argv)
@@ -158,6 +159,9 @@ class EndToEndTests(unittest.TestCase):
             for method, matrix in matrices.items():
                 self.assertEqual(len(matrix), 10)
                 self.assertTrue(all(v is None for t, row in enumerate(matrix) for v in row[t + 1:]))
+            mnema = json.loads((out / "raw/seed_0_mnema.json").read_text())
+            self.assertEqual(mnema["faststore_monitor"]["observations"], 200)
+            self.assertIsNotNone(mnema["memory_final"].get("actual_active_payload_bytes"))
             raw = json.loads((out / "raw/seed_0_replay64kib.json").read_text())
             self.assertLessEqual(raw["replay_budget_check"]["total_bytes"], 65536)
             self.assertEqual(raw["evaluation_samples"], sum(20 * (t + 1) for t in range(10)))

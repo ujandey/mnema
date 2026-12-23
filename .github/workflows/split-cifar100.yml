@@ -103,7 +103,7 @@ jobs:
       fail-fast: false
       matrix:
         seed: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-        method: [naive, replay300, replay64kib, ewc, derpp300]
+        method: [naive, replay300, replay64kib, ewc, derpp300, mnema]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -159,7 +159,7 @@ jobs:
           from pathlib import Path
           shards = sorted(Path("shards").iterdir())
           ids = {json.loads((s / "config.json").read_text())["config_id"] for s in shards}
-          assert len(shards) == 50 and len(ids) == 1, (len(shards), ids)
+          assert len(shards) == 60 and len(ids) == 1, (len(shards), ids)
           out = Path("results/split_cifar100/full")
           (out / "raw").mkdir(parents=True)
           shutil.copy(shards[0] / "config.json", out / "config.json")
@@ -167,12 +167,12 @@ jobs:
               for raw in (shard / "raw").glob("*.json"):
                   assert not (out / "raw" / raw.name).exists(), raw.name
                   shutil.copy(raw, out / "raw" / raw.name)
-          assert len(list((out / "raw").glob("*.json"))) == 50
-          print(f"Merged 50 shards, config {ids.pop()[:16]}")
+          assert len(list((out / "raw").glob("*.json"))) == 60
+          print(f"Merged 60 shards, config {ids.pop()[:16]}")
           PY
           python experiments/run_split_cifar100.py --mode full 2>&1 | tee collect.log
           # Every pair must be resumed from its shard, never retrained here.
-          test "$(grep -c '^Resume: verified' collect.log)" -eq 50
+          test "$(grep -c '^Resume: verified' collect.log)" -eq 60
           if grep -q '^Done seed' collect.log; then echo 'A pair was retrained during collect'; exit 1; fi
           python experiments/plot_split_cifar100.py results/split_cifar100/full
           python experiments/report_split_cifar100.py results/split_cifar100/full
