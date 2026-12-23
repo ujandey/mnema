@@ -1,5 +1,5 @@
 {
-  "config_id": "8d56f03c8a9cb9305340dd4653443216185093a8fbf25098df8bc9bba460add9",
+  "config_id": "d807299447ed97fa2fcab97ed51e639cf95d3d7c9662862d25411e7534b5fbe4",
   "units": "fraction correct; row t = after training task t, column j = test set of task j; null = not yet seen",
   "class_order": [
     68,
@@ -713,6 +713,128 @@
           0.006,
           0.002,
           0.283
+        ]
+      ],
+      "MNEMA": [
+        [
+          0.001,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          0.011,
+          0.001,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          0.09,
+          0.007,
+          0.007,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.092,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001,
+          0.027,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.101,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          0.0,
+          0.0,
+          0.051,
+          0.0,
+          0.0,
+          0.044,
+          0.004,
+          null,
+          null,
+          null
+        ],
+        [
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.002,
+          0.097,
+          null,
+          null
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.1,
+          null
+        ],
+        [
+          0.0,
+          0.0,
+          0.002,
+          0.0,
+          0.0,
+          0.001,
+          0.098,
+          0.0,
+          0.0,
+          0.002
         ]
       ]
     }

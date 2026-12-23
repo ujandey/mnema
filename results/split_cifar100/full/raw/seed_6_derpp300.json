@@ -2,7 +2,7 @@
   "status": "complete",
   "mode": "full",
   "label": "FULL DATA / RESEARCH PROTOCOL",
-  "config_id": "02f3966c6f050cb8f8b6e570a78473d6ed733017e4b8672ef05eacd56b48ff37",
+  "config_id": "f67080a139f63c6820e642d623b7a790fd898453ab2bcb0a2aeb87a3f326347a",
   "seed": 6,
   "method": "DER++-300",
   "stream_hashes": [
@@ -441,6 +441,7 @@
   "evaluation_samples": 55000,
   "optimizer_updates": 50000,
   "replay_draws": 99998,
+  "faststore_monitor": null,
   "fisher_sample_counts": [],
   "ewc_max_step_gain_after_task": null,
   "host": {
@@ -448,6 +449,6 @@
     "processor": "x86_64",
     "cpu_count": 4
   },
-  "wall_time_s": 212.253046397,
-  "result_digest": "4e75dfadeaf46b54f74f631ccf3641e2149e43e69eb2ffa56a9573c20ad784ca"
+  "wall_time_s": 166.22720131299997,
+  "result_digest": "f7711c59ec37986c75a8a114e7525e01c48f7379ad51e234aa3b17a6619b57fc"
 }

@@ -1,10 +1,10 @@
 {
   "mode": "smoke",
   "label": "SMOKE TEST (one seed, reduced training stream)",
-  "config_id": "8d56f03c8a9cb9305340dd4653443216185093a8fbf25098df8bc9bba460add9",
+  "config_id": "d807299447ed97fa2fcab97ed51e639cf95d3d7c9662862d25411e7534b5fbe4",
   "complete": true,
-  "completed_runs": 5,
-  "expected_runs": 5,
+  "completed_runs": 6,
+  "expected_runs": 6,
   "methods": {
     "Naive MLP": {
       "seeds": [
@@ -163,12 +163,13 @@
       "replay_buffer_bytes": null,
       "replay_capacity": null,
       "wall_time_s": {
-        "mean": 19.722061015999998,
+        "mean": 16.980922976999977,
         "std": null,
-        "min": 19.722061015999998,
-        "max": 19.722061015999998,
+        "min": 16.980922976999977,
+        "max": 16.980922976999977,
         "n": 1
-      }
+      },
+      "faststore": null
     },
     "Replay-300 (Research)": {
       "seeds": [
@@ -327,12 +328,13 @@
       "replay_buffer_bytes": 921916,
       "replay_capacity": 300,
       "wall_time_s": {
-        "mean": 15.605935939000005,
+        "mean": 13.56993933199999,
         "std": null,
-        "min": 15.605935939000005,
-        "max": 15.605935939000005,
+        "min": 13.56993933199999,
+        "max": 13.56993933199999,
         "n": 1
-      }
+      },
+      "faststore": null
     },
     "Replay-64KiB": {
       "seeds": [
@@ -491,12 +493,13 @@
       "replay_buffer_bytes": 64549,
       "replay_capacity": 21,
       "wall_time_s": {
-        "mean": 15.612065384000005,
+        "mean": 13.518819043999997,
         "std": null,
-        "min": 15.612065384000005,
-        "max": 15.612065384000005,
+        "min": 13.518819043999997,
+        "max": 13.518819043999997,
         "n": 1
-      }
+      },
+      "faststore": null
     },
     "EWC": {
       "seeds": [
@@ -655,12 +658,13 @@
       "replay_buffer_bytes": null,
       "replay_capacity": null,
       "wall_time_s": {
-        "mean": 101.82430923099997,
+        "mean": 85.854500551,
         "std": null,
-        "min": 101.82430923099997,
-        "max": 101.82430923099997,
+        "min": 85.854500551,
+        "max": 85.854500551,
         "n": 1
-      }
+      },
+      "faststore": null
     },
     "DER++-300": {
       "seeds": [
@@ -819,11 +823,181 @@
       "replay_buffer_bytes": 1041916,
       "replay_capacity": 300,
       "wall_time_s": {
-        "mean": 55.150136804,
+        "mean": 47.478182995,
         "std": null,
-        "min": 55.150136804,
-        "max": 55.150136804,
+        "min": 47.478182995,
+        "max": 47.478182995,
         "n": 1
+      },
+      "faststore": null
+    },
+    "MNEMA": {
+      "seeds": [
+        0
+      ],
+      "final_acc": {
+        "mean": 1.03,
+        "std": null,
+        "min": 1.03,
+        "max": 1.03,
+        "n": 1
+      },
+      "forgetting": {
+        "mean": 5.2,
+        "std": null,
+        "min": 5.2,
+        "max": 5.2,
+        "n": 1
+      },
+      "seen_accuracy_mean": [
+        0.1,
+        0.6,
+        3.4666666666666672,
+        2.3,
+        0.5599999999999999,
+        1.6833333333333336,
+        1.4142857142857144,
+        1.3625,
+        1.1111111111111112,
+        1.03
+      ],
+      "seen_accuracy_std": null,
+      "accuracy_matrix_mean": [
+        [
+          0.001,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          0.011,
+          0.001,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          0.09,
+          0.007,
+          0.007,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.092,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.001,
+          0.027,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.101,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          0.0,
+          0.0,
+          0.051,
+          0.0,
+          0.0,
+          0.044,
+          0.004,
+          null,
+          null,
+          null
+        ],
+        [
+          0.0,
+          0.0,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.002,
+          0.097,
+          null,
+          null
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.1,
+          null
+        ],
+        [
+          0.0,
+          0.0,
+          0.002,
+          0.0,
+          0.0,
+          0.001,
+          0.098,
+          0.0,
+          0.0,
+          0.002
+        ]
+      ],
+      "resident_array_bytes": 36832860,
+      "replay_buffer_bytes": null,
+      "replay_capacity": null,
+      "wall_time_s": {
+        "mean": 586.271918847,
+        "std": null,
+        "min": 586.271918847,
+        "max": 586.271918847,
+        "n": 1
+      },
+      "faststore": {
+        "peak_active_rows": 319,
+        "peak_actual_payload_bytes": 66352,
+        "over_budget_observations": 9568
       }
     }
   }

@@ -1,6 +1,6 @@
 # Split CIFAR-100 baseline report: SMOKE TEST (one seed, reduced training stream)
 
-Config `8d56f03c8a9cb930` · 5/5 seed-method runs · seed 0 · created 2026-12-22T18:59:40 UTC · commit `80266100e4d064ec40beb6abf07056574d1921fe`
+Config `d807299447ed97fa` · 6/6 seed-method runs · seed 0 · created 2026-12-23T06:42:58 UTC · commit `300d8e760d842698c698174a8a6cad86b05d541d`
 
 Class-incremental learning: 10 tasks x 10 classes, one shared 100-way head, no task IDs at inference.
 After each task, the full test set of every seen task is evaluated. Values are the mean +/- sample SD (ddof=1) across seeds.
@@ -12,11 +12,14 @@ After each task, the full test set of every seen task is evaluated. Values are t
 | Replay-64KiB | 3.57 (n=1) | 30.41 (n=1) | 3,314,101 | 21 rows / 64,549 B |
 | EWC | 2.66 (n=1) | 22.97 (n=1) | 61,741,488 | - |
 | DER++-300 | 3.63 (n=1) | 26.23 (n=1) | 4,291,468 | 300 rows / 1,041,916 B |
+| MNEMA | 1.03 (n=1) | 5.20 (n=1) | 36,832,860 | FastStore <= 319 rows / 66,352 B peak |
 
 Final ACC = mean accuracy over all ten tasks after the last task. Forgetting = mean over tasks 1-9 of
 (best earlier accuracy - final accuracy), in percentage points. No significance test is claimed.
 
 EWC stability margin: the largest lr*lambda*sum F over all weights, snapshots and seeds is 0.103 (explicit SGD requires < 2).
+
+MNEMA uses its Split-MNIST settings with n_in=3072 and d=100. Split-MNIST MNEMA settings unchanged except n_in=3072 and d=100. The configured 64 KiB FastStore budget counts 2*d+5 = 205 bytes per row (actual 208), i.e. at most 319 active rows for 100 classes; MNEMA's other state (cortex, eligibility, separator) is reported separately. MNEMA is evaluated one image at a time from an identical restored checkpoint; the dense baselines use batched inference.
 
 
 ## Figures
@@ -39,12 +42,13 @@ PNG and PDF in `plots/`; regenerate with `python experiments/plot_split_cifar100
 | Replay-64KiB | 27.5 | 12.8 | 12.2 | 7.8 | 8.6 | 5.9 | 4.7 | 4.2 | 3.9 | 3.6 |
 | EWC | 22.8 | 9.0 | 8.6 | 5.9 | 6.3 | 4.6 | 3.0 | 2.4 | 2.3 | 2.7 |
 | DER++-300 | 24.6 | 9.2 | 11.6 | 8.7 | 8.3 | 5.4 | 6.4 | 4.5 | 3.7 | 3.6 |
+| MNEMA | 0.1 | 0.6 | 3.5 | 2.3 | 0.6 | 1.7 | 1.4 | 1.4 | 1.1 | 1.0 |
 
 ## Per seed (final ACC % / forgetting pp)
 
-| Seed | Naive MLP | Replay-300 (Research) | Replay-64KiB | EWC | DER++-300 |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | 2.40 / 25.28 | 4.76 / 26.33 | 3.57 / 30.41 | 2.66 / 22.97 | 3.63 / 26.23 |
+| Seed | Naive MLP | Replay-300 (Research) | Replay-64KiB | EWC | DER++-300 | MNEMA |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 2.40 / 25.28 | 4.76 / 26.33 | 3.57 / 30.41 | 2.66 / 22.97 | 3.63 / 26.23 | 1.03 / 5.20 |
 
 ## Setup
 

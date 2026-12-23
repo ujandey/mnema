@@ -2,7 +2,7 @@
   "status": "complete",
   "mode": "full",
   "label": "FULL DATA / RESEARCH PROTOCOL",
-  "config_id": "02f3966c6f050cb8f8b6e570a78473d6ed733017e4b8672ef05eacd56b48ff37",
+  "config_id": "f67080a139f63c6820e642d623b7a790fd898453ab2bcb0a2aeb87a3f326347a",
   "seed": 9,
   "method": "DER++-300",
   "stream_hashes": [
@@ -441,13 +441,14 @@
   "evaluation_samples": 55000,
   "optimizer_updates": 50000,
   "replay_draws": 99998,
+  "faststore_monitor": null,
   "fisher_sample_counts": [],
   "ewc_max_step_gain_after_task": null,
   "host": {
-    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
     "processor": "x86_64",
     "cpu_count": 4
   },
-  "wall_time_s": 231.089170524,
-  "result_digest": "aa926e1958a7201f3331517d1a9adb0675bc9a974fb8cd30ffc8a2de77235a8a"
+  "wall_time_s": 343.233676238,
+  "result_digest": "19f81f79e8c3e3c99d5af02584112828cc3e15f19d81d19ec8610da4a25aee47"
 }

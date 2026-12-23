@@ -1,24 +1,26 @@
-# Split CIFAR-100 baseline protocol
+# Split CIFAR-100 protocol
 
 [Documentation index](README.md) · [Split-MNIST protocol](RESEARCH_BENCHMARK.md) · [Full CIFAR report](../results/split_cifar100/full/REPORT.md) · [Smoke report](../results/split_cifar100/smoke/REPORT.md)
 
-This benchmark extends the Split-MNIST research protocol to a harder class-incremental image stream. It runs the five existing dense baselines; MNEMA is not part of this comparison (its encoder and separator are configured for 784-pixel MNIST input).
+This benchmark extends the Split-MNIST research protocol to a harder class-incremental image stream. It runs the five existing dense baselines and MNEMA. MNEMA keeps its Split-MNIST settings except for the input width (3,072) and class count (100).
 
 ## Results (full data, seeds 0-9)
 
-Produced by GitHub Actions run [51142580392](https://github.com/ujandey/mnema/actions/runs/51142580392) (all 50 seed-method pairs plus the smoke gate and the probe). The downloaded bundle was then re-validated locally against the current source without retraining. Mean +/- sample SD across seeds:
+Produced by GitHub Actions run [51266674650](https://github.com/ujandey/mnema/actions/runs/51266674650): all 60 seed-method pairs plus the smoke gate and the probe. The downloaded bundle was then re-validated locally against the current source without retraining. Mean +/- sample SD across seeds:
 
 | Method | Final ACC (%) | Forgetting (pp) | Resident arrays (bytes) | Replay buffer |
 | --- | ---: | ---: | ---: | ---: |
 | Naive MLP | 2.67 +/- 0.47 | 30.44 +/- 0.97 | 3,249,552 | - |
-| Replay-300 (Research) | 5.61 +/- 0.41 | 33.61 +/- 0.80 | 4,171,468 | 300 rows / 921,916 B |
-| Replay-64KiB | 3.98 +/- 0.36 | 38.39 +/- 1.17 | 3,314,101 | 21 rows / 64,549 B |
+| Replay-300 (Research) | 5.56 +/- 0.47 | 33.66 +/- 0.93 | 4,171,468 | 300 rows / 921,916 B |
+| Replay-64KiB | 3.96 +/- 0.42 | 38.22 +/- 1.15 | 3,314,101 | 21 rows / 64,549 B |
 | EWC | 2.79 +/- 0.41 | 30.02 +/- 1.31 | 61,741,488 | - |
 | DER++-300 | 4.48 +/- 0.48 | 32.26 +/- 1.20 | 4,291,468 | 300 rows / 1,041,916 B |
+| MNEMA | 1.01 +/- 0.04 | 7.77 +/- 1.07 | 36,832,860 | FastStore <= 319 rows / 66,352 B peak |
 
-- **Accuracy:** every method ends below 6% (chance is 1%). Replay-300 > DER++-300 > Replay-64KiB > EWC ~ Naive.
+- **MNEMA:** **MNEMA does not work on this benchmark with its Split-MNIST settings.** It ends at chance (1.01 +/- 0.04%). Its low forgetting (7.8 pp) does not mean better retention; it never learns much to forget. Even just after training on a task it is often near 10% on that task, the signature of predicting one class for most images. Its 64 KiB FastStore holds at most 319 rows for 100 classes (about 3 per class, vs about 260 per class on MNIST). It filled within the first task and exceeded its configured budget on 96% of training steps (the known 205- vs 208-byte row accounting mismatch). On Split-MNIST, MNEMA had the lowest forgetting at 77% accuracy; that advantage does not transfer to raw CIFAR pixels unchanged. Read the forgetting-vs-memory plot with this in mind: MNEMA's low point there reflects no learning, not good retention.
+- **Baseline accuracy:** every baseline ends below 6% (chance is 1%). Replay-300 > DER++-300 > Replay-64KiB > EWC ~ Naive.
 - **Forgetting:** forgetting is measured from each task's best earlier accuracy. Replay methods learn each new task better (higher peaks), so their forgetting is *larger* than Naive's even though their final accuracy is higher.
-- **Per seed:** the [full report](../results/split_cifar100/full/REPORT.md) has per-seed values, seen-class curves and the 64 KiB budget check. All 50 accuracy matrices are in [`accuracy_matrices.json`](../results/split_cifar100/full/accuracy_matrices.json).
+- **Per seed:** the [full report](../results/split_cifar100/full/REPORT.md) has per-seed values, seen-class curves and the 64 KiB budget check. All 60 accuracy matrices are in [`accuracy_matrices.json`](../results/split_cifar100/full/accuracy_matrices.json).
 - **Figures:** the same six figure families as Split-MNIST are in [`results/split_cifar100/full/plots/`](../results/split_cifar100/full/plots/) (PNG + PDF).
 
 ![Final accuracy](../results/split_cifar100/full/plots/final_accuracy.png)
@@ -64,6 +66,7 @@ The runner uses [allocation-free subclasses](../experiments/split_cifar100_model
 | Replay-64KiB | Same as Replay-300, capacity derived from a 65,536-byte cap (see below) |
 | EWC | Task-wise diagonal empirical Fisher from all 5,000 training images of each task (none after the last task); **lambda = 1** |
 | DER++-300 | 300-item reservoir storing logits; CE + 0.5 * logit MSE (over 100 logits) + 0.5 * replay CE |
+| MNEMA | Split-MNIST configuration (`n_s` 16,384, `k` 64, TTFS encoder T=16, 64 KiB FastStore budget) with `n_in` 3,072 and `d` 100. Evaluated one image at a time from an identical restored checkpoint (Split-MNIST semantics, generalized to 100 classes), with a reverse-order check at the final checkpoint. FastStore occupancy is recorded after every training sample |
 
 All values are the Split-MNIST defaults except EWC lambda. Explicit SGD on the quadratic EWC penalty is only stable while `lr * lambda * sum_t F_t < 2` for every weight, and CIFAR Fisher values are much larger than MNIST's:
 
@@ -139,8 +142,12 @@ The CIFAR archive is cached between jobs and re-verified against its MD5. Host d
 | `plots/` | Final accuracy, forgetting, progress curves, retention matrices, accuracy/forgetting vs memory (PNG + PDF) |
 | `REPORT.md` | Human-readable report |
 
+## Reproducibility across CPUs
+
+Naive, EWC and DER++ train on one image per step; their results were bitwise identical across two separate CI runs. Replay-300 and Replay-64KiB train on a batch of two (current + replayed image). OpenBLAS's AVX-512 kernel (`SkylakeX`, Intel runners) rounds that batch-2 product differently from the `Haswell`/`Zen` kernels (AMD runners). This was checked directly by forcing `OPENBLAS_CORETYPE` on identical inputs. Over 50,000 SGD steps a last-bit difference can change the final model. Between the five-method run (51142580392) and this run, 3 of 20 replay seed runs landed on different CPU types and differ: Replay-300 seed 8 moved from 5.51 to 4.93%, and Replay-64KiB seeds 1 and 9 moved by about 0.3 points. The means moved by 0.05 and 0.02 points, well inside one seed SD. To pin results across runner types, set `OPENBLAS_CORETYPE=Haswell` (supported on both Intel and AMD x86-64).
+
 ## Limitations
 
 - These are weak, CPU-only baselines: a raw-pixel MLP, a single pass and batch size 1. They establish a reproducible reference point under the same protocol as Split-MNIST, not state-of-the-art CIFAR-100 accuracy, which typically uses convolutional backbones, multiple epochs and augmentation.
-- Hyperparameters are not tuned for CIFAR beyond the EWC stability fix.
+- Hyperparameters are not tuned for CIFAR beyond the EWC stability fix. MNEMA's settings are untouched; scaling its FastStore budget with the class count, adapting its encoder to dense natural images, or feeding it learned features are open follow-ups. Each would be a separately labelled experiment.
 - Memory figures are NumPy array payloads; they exclude interpreter overhead and the dataset.

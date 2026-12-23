@@ -10,7 +10,7 @@ This directory contains the **completed full-data research benchmark**, the earl
 | --- | --- | --- |
 | Research full | Six methods; seeds 0-9; all 60,000 train / 10,000 test images; isolated checkpoint evaluation | [Full report](research_benchmark/full/BENCHMARK_REPORT.md), [summary](research_benchmark/full/summaries/summary.json), [import audit](research_benchmark/full/IMPORT_VALIDATION.json) |
 | Research quick | Six methods; seed 0; 100 train / 100 test images per task; isolated checkpoint evaluation | [Debug report](research_benchmark/quick/BENCHMARK_REPORT.md) |
-| Split CIFAR-100 baselines | Five dense baselines; 10 tasks x 10 classes; seeds 0-9 (full) or seed 0 with 1,000 train images per task (smoke) | [Full report](split_cifar100/full/REPORT.md), [smoke report](split_cifar100/smoke/REPORT.md), [protocol](../docs/SPLIT_CIFAR100.md) |
+| Split CIFAR-100 | Five dense baselines + MNEMA; 10 tasks x 10 classes; seeds 0-9 (full) or seed 0 with 1,000 train images per task (smoke) | [Full report](split_cifar100/full/REPORT.md), [smoke report](split_cifar100/smoke/REPORT.md), [protocol](../docs/SPLIT_CIFAR100.md) |
 | Historical benchmark | Three methods; 80 train / 50 test images per task; older evaluation semantics | [benchmark_results.json](benchmark_results.json) and [historical tables](ALL_TABLES.md) |
 | Historical diagnostics | Focused footprint, geometry, acquisition, variability, and counter probes | Individual JSON files below |
 

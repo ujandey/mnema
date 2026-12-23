@@ -554,7 +554,8 @@
     "Replay-300 (Research)",
     "Replay-64KiB",
     "EWC",
-    "DER++-300"
+    "DER++-300",
+    "MNEMA"
   ],
   "input_representation": {
     "stored": "uint8 RGB, 3072 values per image in CIFAR order (1024 R, 1024 G, 1024 B; row-major 32x32)",
@@ -583,6 +584,14 @@
     "replay_batch_size": 1,
     "note": "Single online pass, identical to the Split-MNIST protocol"
   },
+  "mnema_parameters": {
+    "n_in": 3072,
+    "n_s": 16384,
+    "k": 64,
+    "d": 100,
+    "budget_bytes": 65536
+  },
+  "mnema_note": "Split-MNIST MNEMA settings unchanged except n_in=3072 and d=100. The configured 64 KiB FastStore budget counts 2*d+5 = 205 bytes per row (actual 208), i.e. at most 319 active rows for 100 classes; MNEMA's other state (cortex, eligibility, separator) is reported separately.",
   "hyperparameters": {
     "lr": 0.01,
     "replay_capacity": 300,
@@ -601,7 +610,7 @@
     "task_id_at_inference": false,
     "n_tasks": 10,
     "evaluation": "after each task, all test images of every seen task (1,000 per task); unseen tasks are not evaluated",
-    "inference": "batched forward (1000 images), argmax over all 100 logits; state hash checked unchanged",
+    "inference": "dense baselines: batched forward (1000 images), argmax over all 100 logits. MNEMA: one image at a time from an identical restored checkpoint (incl. RNG), reverse-order check at the final checkpoint. State hash checked unchanged",
     "final_acc": "mean_j R[9,j] (equals accuracy over all 10,000 test images)",
     "forgetting": "mean_{j=0..8}(max_{t=j..8} R[t,j] - R[9,j]) in pp; negative allowed",
     "aggregation": "mean and sample SD (ddof=1) across seeds",
@@ -611,6 +620,15 @@
     "memory": "unique resident NumPy array payload; excludes Python objects, PRNG internals, dataset and scratch"
   },
   "source_sha256": {
+    "mnema/__init__.py": "e591eb42051d3928495cd33e7818637caa23058dc16cd5661636436bf46a01b7",
+    "mnema/consolidate.py": "826b20c095edd4f85800a9a9ed7c34fa31058dd20c0514456e79ffe1658c96e7",
+    "mnema/cortex.py": "d99fcca3315fdc8e9362b00e100af42823f90448d81f93aa09c026e31fe14fc1",
+    "mnema/encoder.py": "f76b054bf9f89519f138403cf0e9c38c4ebc4d20670cfceceb658e61e3388d9f",
+    "mnema/model.py": "188a27177079334e65d6c283bfb80767a40cb0141a2562d1247ceda9aa40c9bf",
+    "mnema/modulators.py": "2ed1b46734a63f8851e4748f5f4d8f82e3562be39cbf06609270573e17320d12",
+    "mnema/readout.py": "e5a20da21af55896d5dfc2ac7180e89bb754212f4c04a245350065d586d57b45",
+    "mnema/separator.py": "4a981673704d4a65b3d4081f7f759966432d29a6f04355c02aaf34e99c8e4402",
+    "mnema/store.py": "b9546df503bf33c80c8ebf99cf74d58a5f19ee8b7de40ef77ec722bf945fb927",
     "baselines/mlp.py": "373d14bcd99c5ad15bb1ae1d81963a0f24bdf0786db2b877361ea8a805fe2ffd",
     "baselines/research_mlp.py": "052c7e1c5b2d8eddca3114e68cce14a32f284caf7b91f46e9e76f376a3a028c2",
     "baselines/research_replay.py": "c30afad7ed83b648f1a329baf34cf75fb2cc75050f80277c8d386a57d15459df",
@@ -621,20 +639,20 @@
     "experiments/research_memory.py": "3e8f7afd831f9893a5066d8d4b596ac6e54d3d0e1374908f354404d0420134c9",
     "experiments/research_results.py": "3cc5ce802b3c5c065f73a06546ce6d9f8ffe93c09775943fdf0ddb4a88f7139d",
     "experiments/research_state.py": "351c9639047dbd9127508ff4b65f4012b4d567bd0b9b42ddb8ea2bb5a048409c",
-    "experiments/run_split_cifar100.py": "bf2db4f1f17a05eabff0dc9da36ccc98939318faa016373a73d151ad87936c4d",
-    "experiments/split_cifar100_models.py": "64a2c74d05e1eeae566f76ef493f824ab20459696289a643b535e6973d9b9dc9"
+    "experiments/run_split_cifar100.py": "6fb77442dae24c2cce0590ee57917f39800c66f8902fe66092dffe0afc056177",
+    "experiments/split_cifar100_models.py": "e7e9812a54a99d2e3dc970860762aa62abe1d3466692ecb635ee352d0ea34165"
   },
   "software": {
     "python": "3.11.7",
     "numpy": "2.2.6",
     "blas_threads": 1
   },
-  "config_id": "8d56f03c8a9cb9305340dd4653443216185093a8fbf25098df8bc9bba460add9",
+  "config_id": "d807299447ed97fa2fcab97ed51e639cf95d3d7c9662862d25411e7534b5fbe4",
   "host": {
-    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
     "processor": "x86_64",
     "cpu_count": 4
   },
-  "created_utc": "2026-12-22T18:59:40.449023+00:00",
-  "git_commit": "80266100e4d064ec40beb6abf07056574d1921fe"
+  "created_utc": "2026-12-23T06:42:58.709798+00:00",
+  "git_commit": "300d8e760d842698c698174a8a6cad86b05d541d"
 }

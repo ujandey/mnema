@@ -2,7 +2,7 @@
   "status": "complete",
   "mode": "smoke",
   "label": "SMOKE TEST (one seed, reduced training stream)",
-  "config_id": "8d56f03c8a9cb9305340dd4653443216185093a8fbf25098df8bc9bba460add9",
+  "config_id": "d807299447ed97fa2fcab97ed51e639cf95d3d7c9662862d25411e7534b5fbe4",
   "seed": 0,
   "method": "Replay-300 (Research)",
   "stream_hashes": [
@@ -440,13 +440,14 @@
   "evaluation_samples": 55000,
   "optimizer_updates": 10000,
   "replay_draws": 9999,
+  "faststore_monitor": null,
   "fisher_sample_counts": [],
   "ewc_max_step_gain_after_task": null,
   "host": {
-    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
     "processor": "x86_64",
     "cpu_count": 4
   },
-  "wall_time_s": 15.605935939000005,
-  "result_digest": "00cc320823b5531b0aea9dfc15afe00120e9dc526108ecaae08f1984d1798773"
+  "wall_time_s": 13.56993933199999,
+  "result_digest": "a168efafb20a27886f5270da708194c70717f7e4473d3d56d0882e2b9bb3e6b8"
 }

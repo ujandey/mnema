@@ -2,7 +2,7 @@
   "status": "complete",
   "mode": "full",
   "label": "FULL DATA / RESEARCH PROTOCOL",
-  "config_id": "02f3966c6f050cb8f8b6e570a78473d6ed733017e4b8672ef05eacd56b48ff37",
+  "config_id": "f67080a139f63c6820e642d623b7a790fd898453ab2bcb0a2aeb87a3f326347a",
   "seed": 3,
   "method": "Naive MLP",
   "stream_hashes": [
@@ -339,6 +339,7 @@
   "evaluation_samples": 55000,
   "optimizer_updates": 50000,
   "replay_draws": 0,
+  "faststore_monitor": null,
   "fisher_sample_counts": [],
   "ewc_max_step_gain_after_task": null,
   "host": {
@@ -346,6 +347,6 @@
     "processor": "x86_64",
     "cpu_count": 4
   },
-  "wall_time_s": 58.274761174,
-  "result_digest": "e7a56f8c0a52011f3751bdf7d55e27d7b4873fa6c9b5472e5b0cf47afcb2b867"
+  "wall_time_s": 74.388112505,
+  "result_digest": "8b8f09d44da48f4d424a8d7397bdb70119ce4d21a2ecef651c8e964754e86804"
 }
