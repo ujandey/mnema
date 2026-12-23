@@ -60,6 +60,8 @@ jobs:
           PY
       - name: One-seed smoke test
         run: |
+          # The checkout contains the previously committed bundle; CI regenerates it from scratch.
+          rm -rf results/split_cifar100/smoke
           python experiments/run_split_cifar100.py --mode smoke 2>&1 | tee smoke.log
           python experiments/plot_split_cifar100.py results/split_cifar100/smoke
           python experiments/report_split_cifar100.py results/split_cifar100/smoke
@@ -161,6 +163,7 @@ jobs:
           ids = {json.loads((s / "config.json").read_text())["config_id"] for s in shards}
           assert len(shards) == 60 and len(ids) == 1, (len(shards), ids)
           out = Path("results/split_cifar100/full")
+          shutil.rmtree(out, ignore_errors=True)  # replace the previously committed bundle
           (out / "raw").mkdir(parents=True)
           shutil.copy(shards[0] / "config.json", out / "config.json")
           for shard in shards:
